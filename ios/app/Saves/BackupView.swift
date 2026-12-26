@@ -13,6 +13,8 @@ struct BackupPaneView: View {
     @State private var sharing: BackupShare?
     @State private var status: String?
     @State private var message: String?
+    @State private var pickingSettings = false
+    @State private var plan: GameSettingsTransfer.Plan?
     // Off keeps a backup with many save states under ZIP64's 4 GB line.
     @AppStorage("armsx3.backup.includeSavestates") private var includeSavestates = true
 
@@ -61,6 +63,21 @@ struct BackupPaneView: View {
                     .foregroundStyle(OverlayTheme.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            OverlaySectionCard(title: String(localized: "Game Settings")) {
+                OverlayActionRow(controllerNavigationID: "settings.backup.gamesettings.export", label: String(localized: "Export Game Settings"),
+                                 systemImage: "square.and.arrow.up") { Task { await exportSettings() } }
+                    .disabled(busy)
+                OverlayActionRow(controllerNavigationID: "settings.backup.gamesettings.import", label: String(localized: "Import Game Settings…"),
+                                 systemImage: "square.and.arrow.down") { pickingSettings = true }
+                    .disabled(busy)
+                    .fileImporter(isPresented: $pickingSettings, allowedContentTypes: [.json]) { result in
+                        if case .success(let url) = result { Task { await readSettings(url) } }
+                    }
+                Text("Every game's own settings, patches and Vertical Stretch, with your settings for all games, in one file. The Android app reads it too, for the settings both have. Controls are not included.")
+                    .font(.subheadline)
+                    .foregroundStyle(OverlayTheme.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if busy {
                 ProgressView()
             }
@@ -79,6 +96,17 @@ struct BackupPaneView: View {
             Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text("Files with the same names are replaced.")
+        }
+        .alert("Import game settings?", isPresented: Binding(get: { plan != nil }, set: { if !$0 { plan = nil } }), presenting: plan) { plan in
+            if plan.global != nil, !plan.games.isEmpty {
+                Button("Games Only") { Task { await importSettings(plan, withGlobal: false) } }
+                Button("Games and Global") { Task { await importSettings(plan, withGlobal: true) } }
+            } else {
+                Button("Import") { Task { await importSettings(plan, withGlobal: true) } }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { plan in
+            Text(verbatim: GameSettingsTransfer.describe(plan))
         }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK", role: .cancel) {}
@@ -147,6 +175,45 @@ struct BackupPaneView: View {
             message = String(localized: "Restored \(restored.written) files. Close and reopen ARMSX3 to finish.")
         case .failure(let error):
             message = (error as? BackupArchive.Failure)?.message ?? String(localized: "That backup couldn't be restored.")
+        }
+    }
+
+    private func exportSettings() async {
+        busy = true
+        defer { busy = false }
+        do {
+            guard let made = try await GameSettingsFiles.export() else {
+                message = String(localized: "No game has its own settings yet.")
+                return
+            }
+            sharing = BackupShare(url: made.url)
+        } catch {
+            message = String(localized: "The game settings couldn't be exported.")
+        }
+    }
+
+    private func readSettings(_ url: URL) async {
+        busy = true
+        defer { busy = false }
+        do {
+            plan = try await GameSettingsFiles.plan(url)
+        } catch GameSettingsFiles.Failure.nothing {
+            message = String(localized: "No game settings found in this file.")
+        } catch {
+            message = String(localized: "The game settings couldn't be imported.")
+        }
+    }
+
+    private func importSettings(_ plan: GameSettingsTransfer.Plan, withGlobal: Bool) async {
+        busy = true
+        defer { busy = false }
+        do {
+            try await GameSettingsFiles.apply(plan, withGlobal: withGlobal)
+            message = String(localized: "Game settings imported.")
+        } catch GameSettingsFiles.Failure.running {
+            message = String(localized: "Close the running game first.")
+        } catch {
+            message = String(localized: "The import stopped partway, so some games may already have the file's settings.")
         }
     }
 

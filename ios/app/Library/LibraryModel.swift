@@ -46,6 +46,13 @@ import Observation
         hidden = Set(defaults.stringArray(forKey: Self.hiddenKey) ?? [])
     }
 
+    /// By serial, from the last scan on disk.
+    static func cachedTitles() -> [String: String] {
+        let model = LibraryModel()
+        let entries = model.cache.load(expectedKey: model.cacheKey) ?? []
+        return Dictionary(entries.map { ($0.serial, $0.title) }, uniquingKeysWith: { first, _ in first })
+    }
+
     private var cacheKey: String { LibraryCache.key(folderIDs: store.folders.map(\.id)) }
 
     /// Runs once; later calls return at once.

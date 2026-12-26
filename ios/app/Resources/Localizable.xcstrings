@@ -1401,6 +1401,16 @@
         }
       }
     },
+    "and %lld more" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "and %lld more"
+          }
+        }
+      }
+    },
     "Animated Icons" : {
       "localizations" : {
         "en" : {
@@ -2588,6 +2598,16 @@
         }
       }
     },
+    "Can't be used here, left out:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't be used here, left out:"
+          }
+        }
+      }
+    },
     "Cancelled your request to %@." : {
       "localizations" : {
         "en" : {
@@ -2774,6 +2794,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear this game's cache?"
+          }
+        }
+      }
+    },
+    "Close the running game first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close the running game first."
           }
         }
       }
@@ -4274,6 +4304,36 @@
         }
       }
     },
+    "Each of these games gets the file's settings in place of its own. Other games are not changed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each of these games gets the file's settings in place of its own. Other games are not changed."
+          }
+        }
+      }
+    },
+    "Every game's own settings, patches and Vertical Stretch, with your settings for all games, in one file. The Android app reads it too, for the settings both have. Controls are not included." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every game's own settings, patches and Vertical Stretch, with your settings for all games, in one file. The Android app reads it too, for the settings both have. Controls are not included."
+          }
+        }
+      }
+    },
+    "Export Game Settings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export Game Settings"
+          }
+        }
+      }
+    },
     "Files › ARMSX3 › Recordings" : {
       "localizations" : {
         "en" : {
@@ -4300,6 +4360,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Friends show here once ARMSX3 is connected to Discord."
+          }
+        }
+      }
+    },
+    "Game settings imported." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game settings imported."
+          }
+        }
+      }
+    },
+    "Games and Global" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Games and Global"
+          }
+        }
+      }
+    },
+    "Games and Global also changes your settings for all games to the file's." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Games and Global also changes your settings for all games to the file's."
+          }
+        }
+      }
+    },
+    "Games Only" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Games Only"
+          }
+        }
+      }
+    },
+    "Games: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Games: %lld"
           }
         }
       }
@@ -4344,6 +4454,26 @@
         }
       }
     },
+    "Import game settings?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import game settings?"
+          }
+        }
+      }
+    },
+    "Import Game Settings…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Game Settings…"
+          }
+        }
+      }
+    },
     "In the library" : {
       "localizations" : {
         "en" : {
@@ -4360,6 +4490,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Motion recentred"
+          }
+        }
+      }
+    },
+    "No game has its own settings yet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No game has its own settings yet."
+          }
+        }
+      }
+    },
+    "No game settings found in this file." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No game settings found in this file."
           }
         }
       }
@@ -4414,6 +4564,26 @@
         }
       }
     },
+    "Patches not in your list, left out. Download the patches first to bring them along:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patches not in your list, left out. Download the patches first to bring them along:"
+          }
+        }
+      }
+    },
+    "Patches: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patches: %lld"
+          }
+        }
+      }
+    },
     "Pressure Modifier off" : {
       "localizations" : {
         "en" : {
@@ -4460,6 +4630,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Removed."
+          }
+        }
+      }
+    },
+    "Settings: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings: %lld"
           }
         }
       }
@@ -4520,6 +4700,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Status"
+          }
+        }
+      }
+    },
+    "The Android app's own settings and controls in this file are left out." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Android app's own settings and controls in this file are left out."
+          }
+        }
+      }
+    },
+    "The game settings couldn't be exported." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game settings couldn't be exported."
+          }
+        }
+      }
+    },
+    "The game settings couldn't be imported." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game settings couldn't be imported."
+          }
+        }
+      }
+    },
+    "The import stopped partway, so some games may already have the file's settings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The import stopped partway, so some games may already have the file's settings."
           }
         }
       }
@@ -15243,6 +15463,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This also removes the game's updates. They would have to be downloaded again."
+          }
+        }
+      }
+    },
+    "This changes your settings for all games to the file's." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This changes your settings for all games to the file's."
           }
         }
       }

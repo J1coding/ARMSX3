@@ -8,6 +8,7 @@
 #include "ios_frame.h"
 #include "ios_capture.h"
 #include "ios_camera_handler.h"
+#include "ios_music_handler.h"
 #include "ios_video_writer.h"
 #include "stderr_log_listener.h"
 
@@ -84,6 +85,8 @@ namespace armsx3::ios_render
 		services.set_recording = armsx3::ios_capture::set_recording;
 		// The device camera is the PS Eye, handed out only when the Camera setting is Qt; access is asked when a game starts it.
 		services.get_camera_handler = [] { return std::make_shared<ios_camera_handler>(armsx3::ios_capture::camera_source()); };
+		services.get_music_handler = [] { return std::make_shared<ios_music_handler>(); };
+		services.hold_music = armsx3::ios_music::hold;
 		// The core's overlay sounds go to the Swift player, without waiting.
 		services.play_sound = [](const std::string& path, std::optional<float> volume)
 		{

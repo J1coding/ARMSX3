@@ -182,8 +182,8 @@ namespace armsx3::bridge
 			// A non-null `wake_up` means the caller blocks on the result; null means post and return.
 			.call_from_main_thread = ARMSX3_REAL(call_from_main_thread, services.call_from_main_thread),
 			.on_run = ARMSX3_OWNED(10, on_run, [](bool) { notify_pause_owner_of_run(); }),
-			.on_pause = ARMSX3_OWNED(6, on_pause, [] {}),
-			.on_resume = ARMSX3_OWNED(6, on_resume, [] {}),
+			.on_pause = ARMSX3_REAL(on_pause, [hold = services.hold_music] { if (hold) hold(true); }),
+			.on_resume = ARMSX3_REAL(on_resume, [hold = services.hold_music] { if (hold) hold(false); }),
 			.on_stop = ARMSX3_OWNED(6, on_stop, [] {}),
 			// relaxed is enough: the caller brackets the boot with two reads of this one counter.
 			.on_ready = ARMSX3_OWNED(6, on_ready, []
@@ -276,7 +276,14 @@ namespace armsx3::bridge
 				}
 				return std::make_shared<null_camera_handler>();
 			}),
-			.get_music_handler = ARMSX3_REAL(get_music_handler, [] { return std::make_shared<null_music_handler>(); }),
+			.get_music_handler = ARMSX3_REAL(get_music_handler, [music = services.get_music_handler]() -> std::shared_ptr<music_handler_base>
+			{
+				if (g_cfg.audio.music != music_handler::null && music)
+				{
+					return music();
+				}
+				return std::make_shared<null_music_handler>();
+			}),
 			.init_gs_render = ARMSX3_REAL(init_gs_render, services.init_gs_render),
 			.get_audio = ARMSX3_REAL(get_audio, services.get_audio),
 			.get_audio_enumerator = ARMSX3_OWNED(4, get_audio_enumerator, [](u64) -> std::shared_ptr<audio_device_enumerator>

@@ -8,7 +8,7 @@
   "Audio@@Enable Buffering": "Buffers audio to reduce crackling and stutter, at the cost of a longer sound delay.",
   "Audio@@Enable Time Stretching": "Stretches audio to reduce crackling and stutter even more. It needs buffering turned on, and on slower devices it can make the sound noticeably worse.",
   "Audio@@Microphone Type": "Use Standard for most games. Choose SingStar for SingStar games, Real SingStar only with a real SingStar device, and Rocksmith with a Rocksmith dongle.",
-  "Audio@@Music Handler": "Used only when a game plays music through the PS3 music player (cellMusic). Qt plays it through the device's default audio output, but may not handle every audio format.",
+  "Audio@@Music Handler": "Some games can play your own songs. In the Files app, put them in ARMSX3 > rpcs3 > dev_hdd0 > music, then pick them in the game. Qt plays them, though not every audio format may work. Null keeps them silent.",
   "Audio@@RSXAudio Avport": "Chooses which PS3 audio output port (avport) the sound is taken from.",
   "Core@@Accurate Cache Line Stores": "Handles the PPU's cache line clearing instruction (DCBZ) accurately. With Accurate SPU DMA also on, SPU cache line writes are handled atomically too.",
   "Core@@Accurate PPU 128-byte Reservation Op Max Length": "Makes PPU atomic operations work on the whole cache line instead of a single 64-bit block. The number sets which operation lengths use the accurate version.",

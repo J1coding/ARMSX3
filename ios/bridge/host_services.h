@@ -16,6 +16,7 @@
 class AudioBackend;
 class GSFrameBase;
 class camera_handler_base;
+class music_handler_base;
 
 namespace utils
 {
@@ -45,6 +46,10 @@ namespace armsx3::bridge
 
 		// Called for `Camera: Qt`, the core's real-camera value.
 		std::function<std::shared_ptr<camera_handler_base>()> get_camera_handler;
+
+		// The player a game's own music goes through; hold_music silences it while the emulator is paused.
+		std::function<std::shared_ptr<music_handler_base>()> get_music_handler;
+		std::function<void(bool)> hold_music;
 
 		// Called on RSX overlay threads, so it must return at once.
 		std::function<void(const std::string&, std::optional<float>)> play_sound;

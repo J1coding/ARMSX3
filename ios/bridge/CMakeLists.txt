@@ -32,9 +32,10 @@ if(IOS)
         ios_capture.mm
         ios_frame.mm
         ios_frame_impl.cpp
+        ios_music_player.mm
         ios_video_writer.mm
     )
-    set_source_files_properties(ios_video_writer.mm PROPERTIES COMPILE_OPTIONS -fobjc-arc)
+    set_source_files_properties(ios_music_player.mm ios_video_writer.mm PROPERTIES COMPILE_OPTIONS -fobjc-arc)
 endif()
 
 set_target_properties(armsx3_bridge PROPERTIES

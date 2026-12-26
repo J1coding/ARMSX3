@@ -136,7 +136,9 @@ extension XmbHost {
         let display = sysconf("tex_display", "tv")
         let scale = liveRange(&section, .resolutionScale, "ingame.scale", String(localized: "Resolution Scale"), icon: display,
                               range: 25 ... 800, step: 25)
-        items.append(pauseTab(&section, scope, .renderer, String(localized: "Renderer"), icon: display, live: [scale]))
+        let stretch = liveRange(&section, .verticalStretch, "ingame.stretch", String(localized: "Vertical Stretch"), icon: display,
+                                range: 10 ... 300, step: 5)
+        items.append(pauseTab(&section, scope, .renderer, String(localized: "Renderer"), icon: display, live: [scale, stretch]))
         let power = sysconf("tex_power", "speedometer")
         let frameLimit = frameLimitRow(&section, icon: power)
         let frameGeneration = zeroFGRow(&section, icon: power)

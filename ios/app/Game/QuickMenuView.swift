@@ -48,7 +48,7 @@ struct QuickMenuView: View {
     var invites: Int = 0
     var friendsPanel: FriendsPanel? = nil
 
-    static let liveSettings: [Rpcs3LiveSetting] = [.volume, .resolutionScale, .frameLimit, .perfOverlay, .zeroFG]
+    static let liveSettings: [Rpcs3LiveSetting] = [.volume, .resolutionScale, .verticalStretch, .frameLimit, .perfOverlay, .zeroFG]
     // Frame Limit cycles through the ABI's codes in this order: Auto, 30, 50, 60, Display rate.
     static let frameLimits = [0, 30, 50, 60, 1]
     // Frame Generation cycles Off, x2, x3, x4.
@@ -216,6 +216,9 @@ struct QuickMenuView: View {
             LiveStepRow(navigationID: "quickmenu.scale", label: "Resolution Scale", systemImage: "arrow.up.left.and.arrow.down.right",
                         value: percent(.resolutionScale), down: { step(.resolutionScale, by: -25, in: 25...800) },
                         up: { step(.resolutionScale, by: 25, in: 25...800) })
+            LiveStepRow(navigationID: "quickmenu.stretch", label: "Vertical Stretch", systemImage: "arrow.up.and.down",
+                        value: percent(.verticalStretch), down: { step(.verticalStretch, by: -5, in: 10...300) },
+                        up: { step(.verticalStretch, by: 5, in: 10...300) })
             OverlayActionRow(controllerNavigationID: "quickmenu.framelimit", label: "Frame Limit", systemImage: "speedometer",
                              trailingValue: frameLimitText, keepsTrailingValue: true, action: nextFrameLimit)
             OverlayActionRow(controllerNavigationID: "quickmenu.zerofg", label: "Frame Generation", systemImage: "square.stack.3d.forward.dottedline",
@@ -300,7 +303,7 @@ struct QuickMenuView: View {
             + (self.actions.recentreTilt != nil ? ["quickmenu.recentretilt"] : [])
         let capture = ["quickmenu.screenshot", "quickmenu.record", "quickmenu.portal"] + (signedIn ? [Self.rowIDs[4]] : [])
         let settings = ["quickmenu.volume.down", "quickmenu.volume.up", "quickmenu.scale.down", "quickmenu.scale.up",
-                        "quickmenu.framelimit", "quickmenu.perfoverlay", "quickmenu.settings"]
+                        "quickmenu.stretch.down", "quickmenu.stretch.up", "quickmenu.framelimit", "quickmenu.perfoverlay", "quickmenu.settings"]
         let session = (discSwap ? ["quickmenu.changedisc"] : []) + ["quickmenu.report"]
         let footer = [Self.rowIDs[3], Self.rowIDs[0]]
         return (twoColumns ? actions + capture + settings + session : actions + settings + capture + session) + footer

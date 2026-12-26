@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
-// VKPresent.cpp reads Android's remote play counters, Cardboard VR flag and Vertical Stretch; nothing sets
-// them on iOS, so they stay off (Vertical Stretch at 100%, the picture as fitted).
+// VKPresent.cpp reads Android's remote play counters, Cardboard VR flag and Vertical Stretch. Nothing sets
+// the first two on iOS, so they stay off; Rpcs3IOS_SetLiveSetting sets Vertical Stretch.
 #include "util/types.hpp"
 #include "util/atomic.hpp"
 

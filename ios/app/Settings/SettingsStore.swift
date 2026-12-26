@@ -285,6 +285,11 @@ enum MenuButtonVisibility: String, CaseIterable {
         didSet { defaults.set(motionBindings, forKey: Self.key("motionBindings")) }
     }
 
+    /// By serial, the picture's height in percent of the fitted picture's. A game with no entry is at 100.
+    var verticalStretch: [String: Int] {
+        didSet { defaults.set(verticalStretch, forKey: Self.key("verticalStretch")) }
+    }
+
     /// By player, the binding keys that rapid-fire while held.
     var turboButtons: [String: [String]] {
         didSet { defaults.set(turboButtons, forKey: Self.key("turboButtons")) }
@@ -395,6 +400,7 @@ enum MenuButtonVisibility: String, CaseIterable {
         gyroStickSensitivity = defaults.dictionary(forKey: Self.key("gyroStickSensitivity")) as? [String: Int] ?? [:]
         moveSlot = defaults.dictionary(forKey: Self.key("moveSlot")) as? [String: Int] ?? [:]
         motionBindings = defaults.dictionary(forKey: Self.key("motionBindings")) as? [String: [String: String]] ?? [:]
+        verticalStretch = defaults.dictionary(forKey: Self.key("verticalStretch")) as? [String: Int] ?? [:]
         turboButtons = defaults.dictionary(forKey: Self.key("turboButtons")) as? [String: [String]] ?? [:]
         movePointer = defaults.dictionary(forKey: Self.key("movePointer")) as? [String: Int] ?? [:]
         let keyboard = defaults.object(forKey: Self.key("keyboardSlot")) as? Int ?? -1

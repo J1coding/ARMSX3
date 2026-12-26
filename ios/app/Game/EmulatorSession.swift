@@ -95,6 +95,7 @@ import Observation
             return Self.restoreRefused
         }
         liveOverrides = [:]
+        await applyVerticalStretch(game)
         let status: Int = await withCheckedContinuation { continuation in
             Rpcs3Bridge.bootGame(game) { status in continuation.resume(returning: status) }
         }
@@ -189,7 +190,10 @@ import Observation
         await refreshState()
         restartPending = state == Self.stateRunning || state == Self.statePaused
         // A load from STOPPED is a new session: the last game's overrides do not carry into it.
-        if !restartPending { liveOverrides = [:] }
+        if !restartPending {
+            liveOverrides = [:]
+            await applyVerticalStretch(game)
+        }
         let status = await withCheckedContinuation { continuation in
             Rpcs3Bridge.loadState(atPath: path, game: game) { status in continuation.resume(returning: status) }
         }
@@ -247,8 +251,18 @@ import Observation
     @discardableResult
     func setLive(_ which: Rpcs3LiveSetting, _ value: Int) async -> Int {
         let status = await applyLive(which.rawValue, value)
-        if status == 0 { liveOverrides[which.rawValue] = value }
+        if status == 0 {
+            liveOverrides[which.rawValue] = value
+            if which == .verticalStretch, let playingSerial {
+                SettingsStore.shared.verticalStretch[playingSerial] = value == 100 ? nil : value
+            }
+        }
         return status
+    }
+
+    // The core keeps no copy of it, so every game starts with its own.
+    private func applyVerticalStretch(_ game: Rpcs3GameEntry) async {
+        _ = await applyLive(Rpcs3LiveSetting.verticalStretch.rawValue, SettingsStore.shared.verticalStretch[game.serial] ?? 100)
     }
 
     // A restart re-reads the configuration and drops the overrides, so they are applied again once it reads RUNNING.

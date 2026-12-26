@@ -548,7 +548,8 @@ struct GameScreenView: View {
     // A drag that starts in a letterbox bar aims nowhere until it enters the image; lifting keeps the last aim.
     private var aimTouchArea: some View {
         GeometryReader { area in
-            let frame = area.frame(in: .global)
+            let image = AimFeed.imageRect(in: area.frame(in: .global),
+                                          stretch: SettingsStore.shared.verticalStretch[game.serial] ?? 100)
             Color.clear
                 .contentShape(Rectangle())
                 // A finger on the picture also holds the uDraw pen down until it lifts, or the system cancels the drag.
@@ -568,8 +569,8 @@ struct GameScreenView: View {
                         AimFeed.shared.touch(at: at, imageRect: AimFeed.shared.imageRect)
                     }
                 }
-                .onAppear { AimFeed.shared.imageRect = AimFeed.imageRect(in: frame) }
-                .onChange(of: frame) { _, now in AimFeed.shared.imageRect = AimFeed.imageRect(in: now) }
+                .onAppear { AimFeed.shared.imageRect = image }
+                .onChange(of: image) { _, now in AimFeed.shared.imageRect = now }
         }
         .ignoresSafeArea()
     }

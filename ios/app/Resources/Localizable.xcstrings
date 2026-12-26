@@ -16614,6 +16614,16 @@
         }
       }
     },
+    "Vertical Stretch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vertical Stretch"
+          }
+        }
+      }
+    },
     "Vibrate on Press" : {
       "localizations" : {
         "en" : {

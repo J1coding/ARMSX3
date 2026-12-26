@@ -79,10 +79,12 @@ import Foundation
     }
 
     // shortcut: assumes the core's default 16:9 aspect with Stretch To Display Area off; read both if aim lands off.
-    static func imageRect(in frame: CGRect) -> CGRect {
+    // `stretch` is Vertical Stretch in percent; a picture taller than the frame runs past it, as the core draws it.
+    static func imageRect(in frame: CGRect, stretch: Int) -> CGRect {
         let scale = min(frame.width / 16, frame.height / 9)
         guard scale.isFinite, scale > 0 else { return .zero }
-        return CGRect(x: frame.midX - 8 * scale, y: frame.midY - 4.5 * scale, width: 16 * scale, height: 9 * scale)
+        let height = 9 * scale * CGFloat(stretch) / 100
+        return CGRect(x: frame.midX - 8 * scale, y: frame.midY - height / 2, width: 16 * scale, height: height)
     }
 
     // Sent only when the cursor changed, so at most once per touch event, frame or mouse send.

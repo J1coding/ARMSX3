@@ -2,6 +2,8 @@
 
 #include "rpcs3_ios_abi_internal.h"
 
+#include "Emu/RSX/vertical_stretch.h"
+
 using namespace armsx3::bridge::abi_internal;
 
 namespace
@@ -157,6 +159,14 @@ Rpcs3IOS_Status Rpcs3IOS_SetLiveSetting(int32_t which, int32_t value)
 		default: return RPCS3_IOS_STATUS_INVALID_ARGUMENT;
 		}
 		break;
+	case RPCS3_IOS_LIVE_VERTICAL_STRETCH:
+		// The renderer reads it on every frame.
+		if (value < 10 || value > 300)
+		{
+			return RPCS3_IOS_STATUS_INVALID_ARGUMENT;
+		}
+		g_vertical_stretch.store(static_cast<u32>(value));
+		break;
 	default:
 		return RPCS3_IOS_STATUS_INVALID_ARGUMENT;
 	}
@@ -199,6 +209,9 @@ Rpcs3IOS_Status Rpcs3IOS_GetLiveSetting(int32_t which, int32_t* out_value)
 		return RPCS3_IOS_STATUS_OK;
 	case RPCS3_IOS_LIVE_ZEROFG:
 		*out_value = zerofg_wanted() ? static_cast<int32_t>(zerofg_multiplier()) : 0;
+		return RPCS3_IOS_STATUS_OK;
+	case RPCS3_IOS_LIVE_VERTICAL_STRETCH:
+		*out_value = static_cast<int32_t>(g_vertical_stretch.load());
 		return RPCS3_IOS_STATUS_OK;
 	default:
 		return RPCS3_IOS_STATUS_INVALID_ARGUMENT;

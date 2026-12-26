@@ -589,7 +589,7 @@ import UIKit
     }
 
     // Every element of the physical input profile by name: buttons, the d-pad's and sticks' half-axes, the triggers.
-    private static func reading(_ controller: GCController) -> [String: Float] {
+    static func reading(_ controller: GCController) -> [String: Float] {
         controller.physicalInputProfile.buttons.mapValues { $0.value }
     }
 }

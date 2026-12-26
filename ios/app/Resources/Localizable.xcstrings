@@ -2898,6 +2898,16 @@
         }
       }
     },
+    "Controller Preview" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controller Preview"
+          }
+        }
+      }
+    },
     "Controllers" : {
       "localizations" : {
         "en" : {
@@ -4484,12 +4494,32 @@
         }
       }
     },
+    "Left Stick" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left Stick"
+          }
+        }
+      }
+    },
     "Motion recentred" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Motion recentred"
+          }
+        }
+      }
+    },
+    "No controller detected. Connect a controller and press a button." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No controller detected. Connect a controller and press a button."
           }
         }
       }
@@ -4584,6 +4614,36 @@
         }
       }
     },
+    "Press buttons and move the sticks to see them as your games get them, through your button mapping. Hold Circle for two seconds to exit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press buttons and move the sticks to see them as your games get them, through your button mapping. Hold Circle for two seconds to exit."
+          }
+        }
+      }
+    },
+    "Press buttons and move the sticks to see them as your games get them." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press buttons and move the sticks to see them as your games get them."
+          }
+        }
+      }
+    },
+    "Pressed: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressed: %@"
+          }
+        }
+      }
+    },
     "Pressure Modifier off" : {
       "localizations" : {
         "en" : {
@@ -4630,6 +4690,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Removed."
+          }
+        }
+      }
+    },
+    "Right Stick" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right Stick"
           }
         }
       }

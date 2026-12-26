@@ -110,6 +110,11 @@ extension XmbHost {
                     subtitle: String(localized: "Bind physical buttons (back paddles work too) to in-game actions. Tap an action, then press the button."),
                     icon: icon, kind: .folder(hotkeyRows(&section, prefix: "settings.controls.hotkey", icon: icon))),
         ]
+        rows.append(section.action(XmbNode(id: "settings.controls.preview", title: String(localized: "Controller Preview"),
+                                           subtitle: String(localized: "Press buttons and move the sticks to see them as your games get them."),
+                                           icon: icon, kind: .action)) { [weak self] in
+            self?.presented = .controllerPreview(model.mappings)
+        })
         rows += rumbleRows(&section, player, model)
         if model.held.contains(true) {
             rows.append(XmbNode(id: "settings.controls.pads", title: String(localized: "Controllers"),

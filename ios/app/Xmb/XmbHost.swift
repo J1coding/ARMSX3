@@ -26,11 +26,13 @@ struct XmbSection {
 enum XmbPresented: Identifiable {
     case library(LibrarySheet)
     case pane([SettingsPane])
+    case controllerPreview([PlayerMapping])
 
     var id: String {
         switch self {
         case .library(let sheet): return "library." + sheet.id
         case .pane(let path): return "pane." + path.map(\.navigationKey).joined(separator: ".")
+        case .controllerPreview: return "controllerPreview"
         }
     }
 }

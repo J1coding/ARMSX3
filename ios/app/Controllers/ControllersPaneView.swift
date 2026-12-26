@@ -715,6 +715,7 @@ struct ControllersPaneView: View {
     // Use All-Games Mapping deletes the title's own mapping, so it asks first.
     @State private var confirmingFollow = false
     @State private var layoutEditor: PadEditor?
+    @State private var previewing = false
     @Environment(\.menuControllerInputRouter) private var environmentRouter
     @Environment(\.openURL) private var openURL // the app's Settings page
 
@@ -755,6 +756,10 @@ struct ControllersPaneView: View {
                         }
                     }
                 }
+            }
+            OverlaySectionCard {
+                OverlayActionRow(controllerNavigationID: "settings.controllers.preview", label: "Controller Preview",
+                                 systemImage: "gamecontroller", showsChevron: true) { previewing = true }
             }
             // In a game the quick menu opens the editor over the paused frame instead.
             TouchPadCard(onEdit: model.scope == .game ? nil : {
@@ -905,6 +910,9 @@ struct ControllersPaneView: View {
         }
         .fullScreenCover(item: $layoutEditor) { editor in
             PadLayoutEditorView(editor: editor, onClose: { layoutEditor = nil })
+        }
+        .fullScreenCover(isPresented: $previewing) {
+            ControllerPreviewView(mappings: model.mappings, router: router, onClose: { previewing = false })
         }
         .controllerAccessibilityNavigation(controllerInput: controller.input, scopeKey: "settings.pane." + SettingsPane.controllers.navigationKey,
                                            // At the root, Back closes the in-game sheet.

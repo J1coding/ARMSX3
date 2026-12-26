@@ -244,6 +244,8 @@ struct XmbGameMenu: View {
             switch presented {
             case .pane(let path):
                 XmbSettingsSheet(model: host.settingsModel, path: path, controllerInput: controllerInput)
+            case .controllerPreview(let mappings):
+                ControllerPreviewView(mappings: mappings, router: controllerInput, onClose: { host.presented = nil })
             case .library(.patches(let serial, let title)):
                 PatchesView(serial: serial, title: title)
             case .library:

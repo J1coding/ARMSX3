@@ -131,6 +131,8 @@ struct XmbHomeView: View {
                     switch presented {
                     case .library(let which): librarySheet(which)
                     case .pane(let path): XmbSettingsSheet(model: host.settingsModel, path: path, controllerInput: host.controllerInput)
+                    case .controllerPreview(let mappings):
+                        ControllerPreviewView(mappings: mappings, router: host.controllerInput, onClose: { host.presented = nil })
                     }
                 }
                     .onAppear { XmbHost.sheetUp = true }

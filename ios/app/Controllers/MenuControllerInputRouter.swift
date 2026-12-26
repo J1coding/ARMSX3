@@ -603,6 +603,9 @@ final class MenuControllerInputRouter {
     // The Controllers pane's one-button capture state.
     @ObservationIgnored private var buttonCaptureCompletion: ((String?) -> Void)?
     @ObservationIgnored private var buttonCaptureHeld: [ObjectIdentifier: Set<String>] = [:]
+    // While Controller Preview is open, and after it until Circle is let go, no press reaches the menus or a hotkey.
+    @ObservationIgnored private var previewing = false
+    @ObservationIgnored private var previewClosed = false
     @ObservationIgnored private var navigationSessions: [UUID: NavigationSessionTarget] = [:]
     /// The session the router hands input to. Nil while a screen captures input itself, as the
     /// pause menu does, and then every session keeps drawing its own ring.
@@ -1444,6 +1447,10 @@ final class MenuControllerInputRouter {
             feedButtonCapture(profileID: profileID, controller: gamepad.controller)
             return
         }
+        if previewing {
+            settlePreview()
+            return
+        }
 
         // Gameplay macros are sampled from every profile callback so a custom
         // shoulder, trigger, face-button, stick-click, or direction binding is
@@ -1590,7 +1597,7 @@ final class MenuControllerInputRouter {
         element: GCControllerElement
     ) {
         if consumeLaunchInputIfNeeded(element) { return }
-        guard isMenuActive else { return }
+        guard isMenuActive, !previewing else { return }
         let profileID = ObjectIdentifier(gamepad)
 
         if isDirectionalElement(element, of: gamepad.dpad) {
@@ -1950,6 +1957,30 @@ final class MenuControllerInputRouter {
         pressedButtons.removeAll()
         refreshPressedFaceButton()
         completion(name)
+    }
+
+    func beginControllerPreview() {
+        cancelButtonCapture()
+        cancelHotkeyCapture()
+        cancelDirectionSampling()
+        cancelRepeat()
+        updateRightStick(x: 0, y: 0)
+        pressedButtons.removeAll()
+        refreshPressedFaceButton()
+        previewing = true
+        previewClosed = false
+    }
+
+    func endControllerPreview() {
+        previewClosed = true
+        settlePreview()
+    }
+
+    // The Circle that closed the preview would otherwise also go back in the menu behind it.
+    private func settlePreview() {
+        guard previewClosed, !GCController.controllers().contains(where: { $0.extendedGamepad?.buttonB.isPressed == true }) else { return }
+        previewing = false
+        previewClosed = false
     }
 
     private func publishControllerMacro(_ action: ControllerMacroAction) {

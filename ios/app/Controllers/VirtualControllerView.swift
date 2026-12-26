@@ -262,7 +262,7 @@ struct VirtualControllerView: View {
     }
 }
 
-private struct DpadBacking<S: Shape>: View {
+struct DpadBacking<S: Shape>: View {
     let shape: S
     @Environment(\.padPieceOpacity) private var pieceOpacity
 
@@ -673,7 +673,7 @@ private struct PadButton: View {
     }
 }
 
-private struct PadFace: View {
+struct PadFace: View {
     let control: PadControl
     let size: CGSize
 
@@ -748,7 +748,7 @@ private struct PadFace: View {
     }
 }
 
-private struct DpadCross: Shape {
+struct DpadCross: Shape {
     func path(in rect: CGRect) -> Path {
         let arm = rect.width / 3
         let upright = CGPath(roundedRect: CGRect(x: arm, y: 0, width: arm, height: rect.height), cornerWidth: 12, cornerHeight: 12,

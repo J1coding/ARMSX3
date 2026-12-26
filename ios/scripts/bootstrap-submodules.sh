@@ -43,6 +43,7 @@ SUBMODULES=$(cat <<'EOF'
 
 [NOT-NEEDED]
 3rdparty/oboe/oboe                        # Android audio backend
+3rdparty/mimalloc/mimalloc                # Android's allocator for its compile threads
 3rdparty/spirv-cross/SPIRV-Cross          # Android's OpenGL renderer
 3rdparty/discord-rpc/discord-rpc          # USE_DISCORD_RPC is off
 3rdparty/FAudio                           # USE_FAUDIO is off

@@ -77,7 +77,10 @@ THE_LAST_OF_US = ("BCUS98174", "BCES01584", "BCES01585", "BCJS37010", "BCAS20270
 # LEGO Batman 2's discs: Android's row raises its phone VRAM cap to 3072 MB, and the iOS row wins, so iOS keeps its default cap.
 LEGO_BATMAN_2 = ("BLUS30837", "BLES01613")
 
-SHARED_WITH_ANDROID = GOD_OF_WAR_3 + THE_LAST_OF_US + LEGO_BATMAN_2
+# Uncharted 3's US PSN release: the iOS row repeats Android's settings and adds the PPU trap one.
+UNCHARTED_3_US_PSN = "NPUA80858"
+
+SHARED_WITH_ANDROID = GOD_OF_WAR_3 + THE_LAST_OF_US + LEGO_BATMAN_2 + (UNCHARTED_3_US_PSN,)
 
 IOS_ONLY_APPROXIMATE_XFLOAT = "Core:\\n  SPU XFloat Accuracy: Approximate\\n"
 
@@ -88,6 +91,10 @@ IOS_ONLY_SPU_COMPILE_PAUSE = "Core:\\n  Pause Game During SPU Compilation: true\
 IOS_ONLY_DANTE_EU_PARK = "Core:\\n  Pause Game During SPU Compilation: true\\n  SPU Poll Park Sites: 3f47c:40801083\\n"
 
 IOS_ONLY_STUB_TRAPS = "Core:\\n  Stub PPU Traps: 1\\n"
+
+IOS_ONLY_UNCHARTED_3_US_PSN = ("Core:\\n  Accurate RSX reservation access: true\\n  Stub PPU Traps: 1\\n"
+                               "Video:\\n  Handle RSX Memory Tiling: true\\n  Read Color Buffers: true\\n  Write Color Buffers: true\\n"
+                               "  Write Depth Buffer: true\\n  Accurate ZCULL stats: true\\n  Relaxed ZCULL Sync: false\\n")
 
 IOS_ONLY_APPROXIMATE_ZCULL = "Video:\\n  Accurate ZCULL stats: false\\n  Relaxed ZCULL Sync: false\\n"
 
@@ -116,7 +123,7 @@ IOS_ONLY_ROWS = {
     "BCES01670": IOS_ONLY_STUB_TRAPS,
     "BCES01692": IOS_ONLY_STUB_TRAPS,
     "BCAS25014": IOS_ONLY_STUB_TRAPS,
-    "NPUA80858": IOS_ONLY_STUB_TRAPS,
+    UNCHARTED_3_US_PSN: IOS_ONLY_UNCHARTED_3_US_PSN,
     "NPEA00422": IOS_ONLY_STUB_TRAPS,
     "BCUS98232": IOS_ONLY_STUB_TRAPS,
     "BCES01741": IOS_ONLY_STUB_TRAPS,

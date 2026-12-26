@@ -1006,7 +1006,6 @@ namespace armsx3::bridge::title_config
 		{"BCES01670", "Core:\n  Stub PPU Traps: 1\n"},
 		{"BCES01692", "Core:\n  Stub PPU Traps: 1\n"},
 		{"BCAS25014", "Core:\n  Stub PPU Traps: 1\n"},
-		{"NPUA80858", "Core:\n  Stub PPU Traps: 1\n"},
 		{"NPEA00422", "Core:\n  Stub PPU Traps: 1\n"},
 		{"BCUS98232", "Core:\n  Stub PPU Traps: 1\n"},
 		{"BCES01741", "Core:\n  Stub PPU Traps: 1\n"},
@@ -1016,6 +1015,8 @@ namespace armsx3::bridge::title_config
 		{"NPUA80918", "Core:\n  Stub PPU Traps: 1\n"},
 		{"NPEA00445", "Core:\n  Stub PPU Traps: 1\n"},
 		{"NPHA80258", "Core:\n  Stub PPU Traps: 1\n"},
+		// This row wins over the ported one, so it repeats those settings.
+		{"NPUA80858", "Core:\n  Accurate RSX reservation access: true\n  Stub PPU Traps: 1\nVideo:\n  Handle RSX Memory Tiling: true\n  Read Color Buffers: true\n  Write Color Buffers: true\n  Write Depth Buffer: true\n  Accurate ZCULL stats: true\n  Relaxed ZCULL Sync: false\n"},
 
 		// Six busy SPU threads crowd out the PPU in Zombies; letting two run at once gave about a sixth more fps on a Mac.
 		{"BLES01717", "Core:\n  Preferred SPU Threads: 2\n"},

@@ -821,7 +821,7 @@ private struct PadPiecePanel: View {
                         if !piece.members.isEmpty {
                             tile("Split", "square.split.2x2") { editor.split(piece) }
                         } else if let cluster = piece.cluster {
-                            tile("Join", "arrow.down.forward.and.arrow.up.backward") { editor.join(cluster) }
+                            tile(LocalizedStringResource("Join Pieces", defaultValue: "Join"), "arrow.down.forward.and.arrow.up.backward") { editor.join(cluster) }
                         }
                         tile("Reset", spoken: "Reset This Piece", "arrow.counterclockwise") { editor.resetPiece(piece) }
                     }

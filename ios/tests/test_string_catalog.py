@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""The app's own copy lives in one English String Catalog: it parses, has no empty keys, holds every literal that reaches
-it at run time through the localization seams, carries no other locale, and names no PS2, PCSX2 or Xbox concept.
+"""The app's own copy lives in one String Catalog: it parses, has no empty keys, holds every literal that reaches it at
+run time through the localization seams, carries only the shipped languages, keeps the English format specifiers in every
+translation, and names no PS2, PCSX2 or Xbox concept. A string without a translation reads in English and is not a problem.
 It reads the catalog and sources, not a build, and says nothing about wording quality."""
 
 import json
@@ -21,11 +22,15 @@ SEAM_CALLS = (
     "PaletteGradientEditor", "closedOverStoppedCore",
 )
 SEAM = re.compile(r'\b(?:' + "|".join(SEAM_CALLS) + r')\(\s*(?:title:\s*)?"((?:[^"\\\n]|\\.)*)"\s*[,)]')
+# A specifier's position decides its argument, so "%2$@ %1$lld" and "%lld %@" carry the same ones.
+SPECIFIER = re.compile(r"%(?:(\d+)\$)?(lld|ld|d|@|\.\d+f|f)")
+SHIPPED = {"en", "de", "es", "fr", "pt-BR"}
 ESCAPES = {"n": "\n", "t": "\t", '"': '"', "\\": "\\", "'": "'", "0": "\0", "r": "\r"}
 
 TERM = re.compile(
     r"(?i:memory[ -]?card|\bbios\b|\bps2\b|playstation[ -]?2\b|pcsx2|retroachievements|hardcore)"
-    r"|\b[ABXY] (?i:button)",
+    # "A button" opening a sentence is the article, not the Xbox button.
+    r"|\b[BXY] (?i:button)|(?<=\w )A (?i:button)",
 )
 
 
@@ -47,23 +52,25 @@ def unescape(literal):
     return re.sub(r"\\(.)", lambda m: ESCAPES.get(m.group(1), m.group(0)), literal)
 
 
-def english_values(entry):
-    """Every English string value an entry carries: its plain unit and any plural or device variation."""
-    found = []
+def values(entry, language="en"):
+    """Every string value an entry carries in one language, by variation path: () for a plain unit."""
+    found = {}
 
-    def walk(node):
-        if isinstance(node, dict):
-            unit = node.get("stringUnit")
-            if isinstance(unit, dict) and isinstance(unit.get("value"), str):
-                found.append(unit["value"])
-            for value in node.values():
-                walk(value)
-        elif isinstance(node, list):
-            for value in node:
-                walk(value)
+    def walk(node, path):
+        unit = node.get("stringUnit")
+        if isinstance(unit, dict) and isinstance(unit.get("value"), str):
+            found[path] = unit["value"]
+        for name, value in node.items():
+            if name != "stringUnit" and isinstance(value, dict):
+                walk(value, path + (name,))
 
-    walk((entry.get("localizations") or {}).get("en"))
+    walk((entry.get("localizations") or {}).get(language) or {}, ())
     return found
+
+
+def specifiers(text):
+    found = SPECIFIER.findall(text.replace("%%", ""))
+    return sorted((int(position or index), kind) for index, (position, kind) in enumerate(found, 1))
 
 
 def catalog_problems(catalog_text, swift_texts):
@@ -88,10 +95,16 @@ def catalog_problems(catalog_text, swift_texts):
                 problems.append("seam: {0} looks up {1!r} at run time and the catalog has no such key".format(name, key))
     for key in sorted(strings):
         entry = strings[key] if isinstance(strings[key], dict) else {}
-        others = sorted(set(entry.get("localizations") or {}) - {"en"})
+        others = sorted(set(entry.get("localizations") or {}) - SHIPPED)
         if others:
-            problems.append("locale: {0!r} carries {1}; English is the only shipped locale".format(key, ", ".join(others)))
-        for text in [key] + english_values(entry):
+            problems.append("locale: {0!r} carries {1}, which the app does not ship".format(key, ", ".join(others)))
+        english = values(entry)
+        for language in sorted(SHIPPED - {"en"}):
+            for path, text in values(entry, language).items():
+                # A "one" form may spell the number out, so only the English form it matches decides.
+                if specifiers(text) != specifiers(english.get(path, english.get((), key))):
+                    problems.append("specifier: {0!r} does not carry the English specifiers in {1}: {2!r}".format(key, language, text))
+        for text in [key] + list(english.values()):
             hit = TERM.search(text)
             if hit:
                 problems.append("term: {0!r} names {1!r}, a PS2/PCSX2 or Xbox term".format(text, hit.group(0)))
@@ -145,10 +158,18 @@ class Mutations(unittest.TestCase):
         swift = {"a.swift": self.edited(SWIFT["a.swift"], 'controlSlider("Slot %d"', 'controlSlider("Particle Amount"')}
         self.assertIn("seam", self.prefixes(GOOD, swift))
 
+    def translated(self, language, value):
+        unit = json.dumps({"stringUnit": {"state": "translated", "value": value}})
+        return self.edited(GOOD, '"localizations": {', '"localizations": {{"{0}": {1},'.format(language, unit))
+
     def test_mutation_locale(self):
-        changed = self.edited(GOOD, '"Cancel": {}',
-                              '"Cancel": {"localizations": {"de": {"stringUnit": {"state": "translated", "value": "Abbrechen"}}}}')
-        self.assertIn("locale", self.prefixes(changed))
+        self.assertEqual([], self.prefixes(self.translated("de", "Platz %d")))
+        self.assertIn("locale", self.prefixes(self.translated("nl", "Plek %d")))
+
+    def test_mutation_specifier(self):
+        self.assertEqual([], self.prefixes(self.translated("de", "%1$d. Platz")))
+        self.assertIn("specifier", self.prefixes(self.translated("de", "Platz")))
+        self.assertIn("specifier", self.prefixes(self.translated("de", "Platz %@")))
 
     def test_mutation_term(self):
         self.assertIn("term", self.prefixes(self.edited(GOOD, '"value": "Slot %d"', '"value": "PS2 disc"')))

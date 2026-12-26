@@ -338,7 +338,7 @@ enum MenuButtonVisibility: String, CaseIterable {
     /// A key the catalog lacks reads as itself, so a lifted view's dynamic text still shows.
     func localized(_ text: String) -> String { String(localized: String.LocalizationValue(text)) }
 
-    /// English is the only shipped locale.
+    /// Every shipped language reads left to right.
     var localizedLayoutDirection: LayoutDirection { .leftToRight }
 
     init(defaults: UserDefaults = .standard) {

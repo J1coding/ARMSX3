@@ -262,6 +262,7 @@ enum ControllerMacroAction: String, CaseIterable, Identifiable, Sendable {
     case closeGame
     case resetGame
     case pressureModifier
+    case toggleTurbo
     case screenshot
     case toggleRecording
 
@@ -271,6 +272,7 @@ enum ControllerMacroAction: String, CaseIterable, Identifiable, Sendable {
     static let ps3MacroActions: [ControllerMacroAction] = [
         .quickMenu, .saveGameState, .loadGameState, .cycleSaveSlot, .saveStateAndExit,
         .togglePerformanceOverlay, .resolutionUp, .resolutionDown, .closeGame, .resetGame, .pressureModifier,
+        .toggleTurbo,
         .screenshot,
         .toggleRecording,
     ]
@@ -285,7 +287,7 @@ enum ControllerMacroAction: String, CaseIterable, Identifiable, Sendable {
         case .enableFastForward: "Enable Fast Forward (1000%)"
         case .disableFastForward: "Disable Fast Forward (100%)"
         case .cycleSaveSlot, .saveStateAndExit, .togglePerformanceOverlay, .resolutionUp, .resolutionDown,
-             .closeGame, .resetGame, .pressureModifier, .screenshot:
+             .closeGame, .resetGame, .pressureModifier, .toggleTurbo, .screenshot:
             HotkeyTable.actionTitle(rawValue)
         case .toggleRecording:
             HotkeyTable.actionTitle(rawValue)
@@ -324,6 +326,8 @@ enum ControllerMacroAction: String, CaseIterable, Identifiable, Sendable {
             "Restarts the game."
         case .pressureModifier:
             "Works while held."
+        case .toggleTurbo:
+            "Turns the Turbo buttons on or off."
         case .screenshot:
             "Saves the next frame to Files."
         case .toggleRecording:
@@ -349,7 +353,7 @@ enum ControllerMacroAction: String, CaseIterable, Identifiable, Sendable {
         case .disableFastForward:
             ControllerMacroBinding(first: .start, second: .dpadDown)
         case .cycleSaveSlot, .saveStateAndExit, .togglePerformanceOverlay, .resolutionUp, .resolutionDown,
-             .closeGame, .resetGame, .pressureModifier, .screenshot:
+             .closeGame, .resetGame, .pressureModifier, .toggleTurbo, .screenshot:
             nil
         case .toggleRecording:
             nil
@@ -374,6 +378,7 @@ enum ControllerMacroAction: String, CaseIterable, Identifiable, Sendable {
         case .closeGame: .closeGame
         case .resetGame: .resetGame
         case .pressureModifier: nil
+        case .toggleTurbo: .toggleTurbo
         case .screenshot: .screenshot
         case .toggleRecording: .toggleRecording
         }
@@ -394,6 +399,7 @@ enum EmulationControllerShortcut: Hashable, Sendable {
     case resolutionDown
     case closeGame
     case resetGame
+    case toggleTurbo
     case screenshot
     case toggleRecording
 }

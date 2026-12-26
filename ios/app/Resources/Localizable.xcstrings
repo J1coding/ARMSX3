@@ -2568,6 +2568,16 @@
         }
       }
     },
+    "Buttons turned on here rapid-fire while held on a controller or keyboard, in every game." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buttons turned on here rapid-fire while held on a controller or keyboard, in every game."
+          }
+        }
+      }
+    },
     "Camera" : {
       "localizations" : {
         "en" : {
@@ -4310,6 +4320,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No PS3 firmware is installed, so games can't start. Install it in Settings › System Update."
+          }
+        }
+      }
+    },
+    "No Turbo buttons yet. Turn on Turbo for a button in Controllers first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Turbo buttons yet. Turn on Turbo for a button in Controllers first."
           }
         }
       }
@@ -15729,6 +15749,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Try a shorter word. %lld more match among advanced settings. Turn on Show advanced settings to see them."
+          }
+        }
+      }
+    },
+    "Turbo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbo"
+          }
+        }
+      }
+    },
+    "Turbo Buttons On/Off" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbo Buttons On/Off"
+          }
+        }
+      }
+    },
+    "Turbo off" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbo off"
+          }
+        }
+      }
+    },
+    "Turbo on" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbo on"
           }
         }
       }

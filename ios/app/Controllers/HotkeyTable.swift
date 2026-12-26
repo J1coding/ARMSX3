@@ -20,6 +20,7 @@ struct HotkeyTable: Equatable {
     static let actions = [
         "quickMenu", "saveGameState", "loadGameState", "cycleSaveSlot", "saveStateAndExit",
         "togglePerformanceOverlay", "resolutionUp", "resolutionDown", "closeGame", "resetGame", "pressureModifier",
+        "toggleTurbo",
         "screenshot", "toggleRecording",
     ]
 
@@ -44,6 +45,7 @@ struct HotkeyTable: Equatable {
         "togglePerformanceOverlay": String(localized: "Performance Overlay"), "resolutionUp": String(localized: "Resolution Up"),
         "resolutionDown": String(localized: "Resolution Down"), "closeGame": String(localized: "Close Game"), "resetGame": String(localized: "Reset Game"),
         "pressureModifier": String(localized: "Pressure Modifier"), "screenshot": String(localized: "Screenshot"),
+        "toggleTurbo": String(localized: "Turbo Buttons On/Off"),
         "toggleRecording": String(localized: "Record Video"),
     ]
 

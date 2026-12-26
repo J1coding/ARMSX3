@@ -312,6 +312,8 @@ struct GameScreenView: View {
                     confirmClose = true
                 case .resetGame:
                     confirmReset = true
+                case .toggleTurbo:
+                    shotBanner.present(GamepadPoller.shared.toggleTurbo())
                 case .screenshot:
                     Task { await captureScreenshot(fromMenu: false) }
                 case .toggleRecording:

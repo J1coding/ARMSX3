@@ -92,6 +92,13 @@ k13.bindings["Cross"] = "Keyboard 4"
 print("K13 kbsource=\(k13.source("Cross", keyboard: true))")
 let k14all = Set(PlayerMapping.keyboardDefaults.keys) == Set(PlayerMapping.bindingKeys) ? 1 : 0
 print("K14 kbfallback=\(k1.source("Cross", keyboard: true)) all=\(k14all)")
+var turbo = TurboState()
+let fire = GamepadMapping.snapshot(reading: ["Button A": 1, "Button B": 1, "Left Trigger": 1], mapping: PlayerMapping())
+let idle = GamepadMapping.snapshot(reading: [:], mapping: PlayerMapping())
+let ticks = (0..<6).map { turbo.apply(["Cross", "L2"], to: fire, at: Double($0) / 60) }
+print("T1 " + ticks.map { "\($0.mask)/\($0.l2)" }.joined(separator: " "))
+_ = turbo.apply(["Cross", "L2"], to: idle, at: 0.11)
+print("T2 again=\(turbo.apply(["Cross", "L2"], to: fire, at: 0.12) == fire) off=\(turbo.apply([], to: fire, at: 0.2) == fire)")
 """
 
 
@@ -186,6 +193,12 @@ class TheMappingHolds(unittest.TestCase):
 
     def test_k14_a_stored_element_is_no_key_and_the_defaults_cover_every_key(self):
         self.check("K14", "K14 kbfallback=Keyboard 27 all=1")
+
+    def test_t1_a_turbo_button_goes_up_and_down_every_two_ticks_and_the_others_stay_held(self):
+        self.check("T1", "T1 1072/255 1072/255 32/0 32/0 1072/255 1072/255")
+
+    def test_t2_a_new_press_starts_down_and_turbo_off_holds(self):
+        self.check("T2", "T2 again=true off=true")
 
 
 if __name__ == "__main__":

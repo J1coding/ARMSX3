@@ -114,14 +114,14 @@ print("K11 missing=\(s(fresh.chord(for: "quickMenu")))"
 
 ALL_DEFAULT = ("quickMenu=select+start saveGameState=start+r2 loadGameState=start+l2 cycleSaveSlot=nil"
                " saveStateAndExit=nil togglePerformanceOverlay=nil resolutionUp=nil resolutionDown=nil"
-               " closeGame=nil resetGame=nil pressureModifier=nil screenshot=nil toggleRecording=nil")
+               " closeGame=nil resetGame=nil pressureModifier=nil toggleTurbo=nil screenshot=nil toggleRecording=nil")
 EXPECTED = {
     "K1": "K1 " + ALL_DEFAULT,
     "K2": ("K2 [select+pause]=select+start [pause+r2]=start+r2 [start+start]=nil [start+pause]=nil [l1]=nil"
            " [foo+r1]=nil []=nil [l1++r1]=nil [select+r1+r2]=nil"),
     "K3": "K3 Select + Start|Start + Up|L3 + Cross|Select + Start|R2 + Right|None|None",
     "K3t": ("K3t Quick Menu|Quick Save|Quick Load|Cycle Save Slot|Save State and Exit|Performance Overlay"
-            "|Resolution Up|Resolution Down|Close Game|Reset Game|Pressure Modifier|Screenshot|Record Video"),
+            "|Resolution Up|Resolution Down|Close Game|Reset Game|Pressure Modifier|Turbo Buttons On/Off|Screenshot|Record Video"),
     "K3c": "K3c loadGameState=Asks before loading.|pressureModifier=Works while held.",
     "K4": "K4 ask=conflict:saveGameState cycle=start+r2 save=nil saveRaw=[] menuTakes=conflict:saveGameState",
     "K5": ("K5 saveGameState=refused cycleSaveSlot=refused closeGame=refused resetGame=refused"

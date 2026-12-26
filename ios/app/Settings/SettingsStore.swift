@@ -285,6 +285,11 @@ enum MenuButtonVisibility: String, CaseIterable {
         didSet { defaults.set(motionBindings, forKey: Self.key("motionBindings")) }
     }
 
+    /// By player, the binding keys that rapid-fire while held.
+    var turboButtons: [String: [String]] {
+        didSet { defaults.set(turboButtons, forKey: Self.key("turboButtons")) }
+    }
+
     /// The core's own switch is that title's `Input/Output@@Move` = `Fake`, which the Controllers pane writes beside it.
     var moveSlot: [String: Int] {
         didSet { defaults.set(moveSlot, forKey: Self.key("moveSlot")) }
@@ -390,6 +395,7 @@ enum MenuButtonVisibility: String, CaseIterable {
         gyroStickSensitivity = defaults.dictionary(forKey: Self.key("gyroStickSensitivity")) as? [String: Int] ?? [:]
         moveSlot = defaults.dictionary(forKey: Self.key("moveSlot")) as? [String: Int] ?? [:]
         motionBindings = defaults.dictionary(forKey: Self.key("motionBindings")) as? [String: [String: String]] ?? [:]
+        turboButtons = defaults.dictionary(forKey: Self.key("turboButtons")) as? [String: [String]] ?? [:]
         movePointer = defaults.dictionary(forKey: Self.key("movePointer")) as? [String: Int] ?? [:]
         let keyboard = defaults.object(forKey: Self.key("keyboardSlot")) as? Int ?? -1
         keyboardSlot = (0...3).contains(keyboard) ? keyboard : -1

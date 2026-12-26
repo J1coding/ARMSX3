@@ -242,6 +242,32 @@ enum GamepadMapping {
     }
 }
 
+// A player's Turbo buttons, by binding key: one held goes down and up about 15 times a second, starting down.
+struct TurboState {
+    // Two ticks at 60 Hz, less a margin for a tick that comes early.
+    static let phase = 0.030
+    private var held: [String: (down: Bool, since: Double)] = [:]
+
+    mutating func apply(_ keys: [String], to snapshot: GamepadSnapshot, at now: Double) -> GamepadSnapshot {
+        var next = snapshot
+        for entry in GamepadMapping.table {
+            let key = GamepadMapping.keyForButton[entry.button] ?? "", bit: UInt32 = 1 << entry.bit
+            guard keys.contains(key), snapshot.mask & bit != 0 else {
+                held[key] = nil
+                continue
+            }
+            var state = held[key] ?? (down: true, since: now)
+            if now - state.since >= Self.phase { state = (down: !state.down, since: now) }
+            held[key] = state
+            if state.down { continue }
+            next.mask &= ~bit
+            if key == "L2" { next.l2 = 0 }
+            if key == "R2" { next.r2 = 0 }
+        }
+        return next
+    }
+}
+
 // A player's motion buttons: a motion's name to the element that plays it. One action per element, the last binding wins.
 enum MotionBinding {
     // What a PS3 button reads once a motion took its element; no reading carries it.

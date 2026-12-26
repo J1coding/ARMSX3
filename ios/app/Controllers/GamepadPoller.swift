@@ -24,6 +24,9 @@ import UIKit
     var mappings = Array(repeating: PlayerMapping(), count: PlayerSlots.count)
     var motionBindings = Array(repeating: [String: String](), count: PlayerSlots.count)
     private var playback = Array(repeating: MotionPlayback(), count: PlayerSlots.count)
+    private var turbo = Array(repeating: TurboState(), count: PlayerSlots.count)
+    // The Turbo hotkey's switch, on again each time the app opens.
+    private(set) var turboOn = true
     // The touch pad's motion pieces held now; they play for player 1 while the touch pad holds it.
     var touchGestures = Set<MotionGesture>()
     private(set) var serial: String?
@@ -171,7 +174,7 @@ import UIKit
             let reading = GamepadMapping.withholding(consumed, from: rawReading)
             let pressed = GamepadMapping.snapshot(reading: reading, mapping: PlayerMapping()).mask != 0
             guard let slot = slots.slot(of: key) ?? (pressed ? claim(key, controller) : nil) else { continue }
-            readings.append((slot, GamepadMapping.snapshot(reading: reading, mapping: mappings[slot]), controller))
+            readings.append((slot, rapidFired(slot, GamepadMapping.snapshot(reading: reading, mapping: mappings[slot])), controller))
             gestures[slot].formUnion(MotionBinding.pressed(reading: reading, bindings: motionBindings[slot]))
         }
         let setting = gyroSetting()
@@ -186,7 +189,7 @@ import UIKit
         }
         if let held = slots.slot(of: Self.keyboardKey) {
             let reading = Dictionary(uniqueKeysWithValues: keyboardKeys.map { ($0, Float(1)) })
-            let snapshot = GamepadMapping.snapshot(reading: reading, mapping: mappings[held], keyboard: true)
+            let snapshot = rapidFired(held, GamepadMapping.snapshot(reading: reading, mapping: mappings[held], keyboard: true))
             gestures[held].formUnion(MotionBinding.pressed(reading: reading, bindings: motionBindings[held]))
             let pad = PadSnapshot.slot(held)
             if snapshot != lastSent[held] || snapshot != pad.current {
@@ -246,6 +249,30 @@ import UIKit
             if let key = live[ObjectIdentifier(controller)] { held[key] = controller }
         }
         RumbleFeed.shared.poll(slots: slots, controllers: held)
+    }
+
+    private func rapidFired(_ slot: Int, _ snapshot: GamepadSnapshot) -> GamepadSnapshot {
+        turbo[slot].apply(turboOn ? SettingsStore.shared.turboButtons[String(slot)] ?? [] : [], to: snapshot, at: CACurrentMediaTime())
+    }
+
+    // Marking a button also switches Turbo back on, so it never seems to do nothing.
+    func setTurbo(_ key: String, _ on: Bool, slot: Int) {
+        var keys = SettingsStore.shared.turboButtons[String(slot)] ?? []
+        keys.removeAll { $0 == key }
+        if on {
+            keys.append(key)
+            turboOn = true
+        }
+        SettingsStore.shared.turboButtons[String(slot)] = keys.isEmpty ? nil : keys
+    }
+
+    // The words the game screen shows for it.
+    func toggleTurbo() -> String {
+        guard !SettingsStore.shared.turboButtons.isEmpty else {
+            return String(localized: "No Turbo buttons yet. Turn on Turbo for a button in Controllers first.")
+        }
+        turboOn.toggle()
+        return turboOn ? String(localized: "Turbo on") : String(localized: "Turbo off")
     }
 
     // shortcut: Move 1 only (port 6), and the pointer's signs are inference until a Move title is played.
@@ -526,6 +553,7 @@ import UIKit
 
     // The slots stay claimed.
     private func releasePads() {
+        turbo = Array(repeating: TurboState(), count: PlayerSlots.count)
         for slot in lastSent.indices where lastSent[slot] != nil {
             lastSent[slot] = nil
             PadSnapshot.slot(slot).reset(source: .controller)

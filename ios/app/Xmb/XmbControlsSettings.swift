@@ -103,6 +103,9 @@ extension XmbHost {
                     kind: .folder(stickRows(&section, model, mapping))),
             XmbNode(id: "settings.controls.tilt", title: String(localized: "Tilt"), subtitle: nil, icon: icon,
                     kind: .folder(tiltRows(&section, player))),
+            XmbNode(id: "settings.controls.turbo", title: String(localized: "Turbo"),
+                    subtitle: String(localized: "Buttons turned on here rapid-fire while held on a controller or keyboard, in every game."),
+                    icon: icon, kind: .folder(turboRows(&section, player))),
             XmbNode(id: "settings.controls.hotkeys", title: String(localized: "Hotkeys"),
                     subtitle: String(localized: "Bind physical buttons (back paddles work too) to in-game actions. Tap an action, then press the button."),
                     icon: icon, kind: .folder(hotkeyRows(&section, prefix: "settings.controls.hotkey", icon: icon))),
@@ -216,6 +219,15 @@ extension XmbHost {
             invert("x", String(localized: "Invert Tilt X"), 1),
             invert("y", String(localized: "Invert Tilt Y"), 2),
         ]
+    }
+
+    private func turboRows(_ section: inout XmbSection, _ player: Int) -> [XmbNode] {
+        ControllersPaneView.turboKeys.map { key in
+            let on = settings.turboButtons[String(player)]?.contains(key) == true
+            return consoleToggle(&section, "settings.controls.turbo." + key, key, icon: Self.padIcon, isOn: on, changed: on) { want in
+                GamepadPoller.shared.setTurbo(key, want, slot: player)
+            }
+        }
     }
 
     /// Rumble per player on iOS, under the keys the Controllers screen keeps.

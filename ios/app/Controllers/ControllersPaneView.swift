@@ -407,6 +407,8 @@ enum MicState { case allowed, notAsked, off }
         let n = player
         let serial = target
         SettingsStore.shared.motionBindings[MotionBinding.key(serial: serial, player: n)] = nil
+        // Turbo is for all games, so a title's reset leaves it.
+        if serial == nil { SettingsStore.shared.turboButtons[String(n)] = nil }
         let previous = writing
         writing = Task {
             await previous?.value
@@ -550,6 +552,16 @@ private struct ControllersPlayerPage: View {
                     }
                 }
             }
+            OverlaySectionCard(title: String(localized: "Turbo")) {
+                Text("Buttons turned on here rapid-fire while held on a controller or keyboard, in every game.")
+                    .font(.subheadline)
+                    .foregroundStyle(OverlayTheme.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                ForEach(ControllersPaneView.turboKeys, id: \.self) { key in
+                    OverlayToggleRow(controllerNavigationID: "settings.controllers.turbo." + key, label: key,
+                                     systemImage: "bolt", isOn: turbo(key))
+                }
+            }
             OverlaySectionCard(title: String(localized: "Rumble")) {
                 ControllersRumbleRows(slot: model.player, gameSirConnected: model.gameSirConnected)
                     .id(model.player)
@@ -634,6 +646,12 @@ private struct ControllersPlayerPage: View {
         })
     }
 
+    private func turbo(_ key: String) -> Binding<Bool> {
+        let n = model.player
+        return Binding(get: { SettingsStore.shared.turboButtons[String(n)]?.contains(key) == true },
+                       set: { GamepadPoller.shared.setTurbo(key, $0, slot: n) })
+    }
+
     private func stepRow(_ id: String, _ label: LocalizedStringResource, _ image: String,
                          _ field: WritableKeyPath<PlayerMapping, Int>, step: Int, percent: Bool) -> some View {
         let value = model.mappings[model.player][keyPath: field]
@@ -712,6 +730,9 @@ struct ControllersPaneView: View {
 
     // The buttons first, then the eight stick directions (the core's order puts those first).
     static let rowKeys = Array(PlayerMapping.bindingKeys.dropFirst(PlayerMapping.stickKeys.count)) + PlayerMapping.stickKeys
+
+    // The PS button opens a menu, so it never rapid-fires.
+    static let turboKeys = PlayerMapping.bindingKeys.dropFirst(PlayerMapping.stickKeys.count).filter { $0 != "PS Button" }
 
     static func navigationID(_ key: String) -> String { "settings.controllers.key." + key.filter { !$0.isWhitespace } }
 

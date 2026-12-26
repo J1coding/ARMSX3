@@ -2,7 +2,14 @@
 
 #include "rpcs3_ios_abi_internal.h"
 
+#include "pad_pacing.h"
+
+#include <chrono>
+#include <dispatch/dispatch.h>
 #include <sys/stat.h>
+
+// cellPad.cpp's count of the game's reads of a port, raised with pad::g_pad_mutex held.
+u64 cellpad_read_count(u32 port_no);
 
 using namespace armsx3::bridge::abi_internal;
 
@@ -36,6 +43,81 @@ namespace
 	};
 	static_assert(std::size(k_pad_buttons) == RPCS3_IOS_PAD_BUTTON_PS + 1,
 		"one {offset, code} pair per RPCS3_IOS_PAD_BUTTON_* value, in the header's order");
+
+	// Guarded by pad::g_pad_mutex. l2 and r2 are the last pressed values, for a press still shown after its release.
+	struct paced_port
+	{
+		armsx3::bridge::pad_pacer pacer;
+		u8 l2 = 0;
+		u8 r2 = 0;
+		bool draining = false;
+	};
+	std::array<paced_port, CELL_PAD_MAX_PORT_NUM> g_paced_ports;
+
+	u64 now_ms()
+	{
+		return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+	}
+
+	// Every row is written, pressed or not; a pressed button reads its analog value, and 0 there reads `full`.
+	// False when the pad carries none of the buttons.
+	bool write_buttons(Pad& pad, u32 mask, u8 l2, u8 r2)
+	{
+		const u16 full = pressure_modifier_held() ? pad.m_pressure_intensity : 255;
+		bool matched = false;
+		for (u32 i = 0; i < std::size(k_pad_buttons); i++)
+		{
+			const bool pressed = ((mask >> i) & 1u) != 0;
+			const u16 analog = i == RPCS3_IOS_PAD_BUTTON_L2 ? l2 : i == RPCS3_IOS_PAD_BUTTON_R2 ? r2 : 0;
+			const u16 value = !pressed ? 0 : (analog == 0 ? full : analog);
+
+			for (Button& b : pad.m_buttons)
+			{
+				if (b.m_offset == k_pad_buttons[i].offset && b.m_outKeyCode == k_pad_buttons[i].code)
+				{
+					b.m_pressed = pressed;
+					b.m_value = value;
+					matched = true;
+				}
+			}
+		}
+		return matched;
+	}
+
+	void drain_port(void* context);
+
+	// Looks again in 1 ms while a change waits for the game to read the one before it.
+	void schedule_drain(std::size_t player)
+	{
+		g_paced_ports[player].draining = true;
+		dispatch_after_f(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_MSEC), dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0),
+			reinterpret_cast<void*>(player), drain_port);
+	}
+
+	void drain_port(void* context)
+	{
+		const std::size_t player = reinterpret_cast<std::size_t>(context);
+
+		std::lock_guard lock(pad::g_pad_mutex);
+		paced_port& port = g_paced_ports[player];
+		port.draining = false;
+
+		pad_thread* thread = pad::get_pad_thread(true);
+		const std::shared_ptr<Pad> pad = thread ? thread->GetPads()[player] : nullptr;
+		if (!pad)
+		{
+			// The game is gone, and what waited for it with it.
+			port.pacer = {};
+			return;
+		}
+
+		write_buttons(*pad, port.pacer.advance(cellpad_read_count(static_cast<u32>(player)), now_ms()), port.l2, port.r2);
+		if (port.pacer.pending())
+		{
+			schedule_drain(player);
+		}
+	}
+
 	// Holds the game's cellMouse init access, so cellMouseInit and cellMouseEnd cannot run under the call.
 	template <typename F>
 	Rpcs3IOS_Status with_mouse(MouseHandlerBase* handler, F&& call)
@@ -148,30 +230,27 @@ Rpcs3IOS_Status Rpcs3IOS_SetPlayerPadState(int32_t player, uint32_t buttons_mask
 		return RPCS3_IOS_STATUS_PAD_UNAVAILABLE;
 	}
 
-	// Every row is written, pressed or not; a pressed button reads its analog value, and 0 there reads `full`.
-	const u16 full = pressure_modifier_held() ? pad->m_pressure_intensity : 255;
-	bool matched = false;
-	for (u32 i = 0; i < std::size(k_pad_buttons); i++)
+	paced_port& port = g_paced_ports[player];
+	if ((buttons_mask & (1u << RPCS3_IOS_PAD_BUTTON_L2)) != 0)
 	{
-		const bool pressed = ((buttons_mask >> i) & 1u) != 0;
-		const u16 analog = i == RPCS3_IOS_PAD_BUTTON_L2 ? l2 : i == RPCS3_IOS_PAD_BUTTON_R2 ? r2 : 0;
-		const u16 value = !pressed ? 0 : (analog == 0 ? full : analog);
-
-		for (Button& b : pad->m_buttons)
-		{
-			if (b.m_offset == k_pad_buttons[i].offset && b.m_outKeyCode == k_pad_buttons[i].code)
-			{
-				b.m_pressed = pressed;
-				b.m_value = value;
-				matched = true;
-			}
-		}
+		port.l2 = l2;
+	}
+	if ((buttons_mask & (1u << RPCS3_IOS_PAD_BUTTON_R2)) != 0)
+	{
+		port.r2 = r2;
 	}
 
+	const u32 shown = port.pacer.submit(buttons_mask, cellpad_read_count(player), now_ms());
+
 	// A pad carrying none of the buttons belongs to another handler, so its sticks stay untouched too.
-	if (!matched)
+	if (!write_buttons(*pad, shown, port.l2, port.r2))
 	{
 		return RPCS3_IOS_STATUS_PAD_UNAVAILABLE;
+	}
+
+	if (port.pacer.pending() && !port.draining)
+	{
+		schedule_drain(player);
 	}
 
 	// 128 is a centred stick, AnalogStick's own default.

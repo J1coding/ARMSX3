@@ -44,6 +44,8 @@ import UIKit
     private var gripStale = true
     private var gripOrientation: ScreenOrientation?
     private var foregroundObserver: NSObjectProtocol?
+    // Whether Gyro Steering steers now, by the two gyro hotkeys.
+    var gyroOn = true
     // Each slot's smoothed gyro offset, nil while that slot is not steered.
     private var steering: [(Double, Double)?] = Array(repeating: nil, count: PlayerSlots.count)
     static let keyboardKey = ControllerKey(category: "Keyboard", vendor: "", ordinal: 0)
@@ -89,6 +91,8 @@ import UIKit
         connectObserver = NotificationCenter.default.addObserver(forName: .GCControllerDidConnect, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { GamepadPoller.shared.setSystemGestures(.disabled) }
         }
+        // With a Gyro (Hold) hotkey the gyro waits for it.
+        gyroOn = SettingsStore.shared.hotkeys.chord(for: "gyroHold") == nil
         grip = 0
         gripStale = true
         gripOrientation = nil
@@ -373,7 +377,7 @@ import UIKit
     }
 
     private func gyroSetting() -> GyroStick? {
-        guard let serial, let target = SettingsStore.shared.gyroStickTarget[serial] else { return nil }
+        guard gyroOn, let serial, let target = SettingsStore.shared.gyroStickTarget[serial] else { return nil }
         return GyroStick(target: target, sensitivity: SettingsStore.shared.gyroStickSensitivity[serial] ?? 100)
     }
 
@@ -399,6 +403,25 @@ import UIKit
     private func inverted(_ value: Sixaxis, slot: Int) -> Sixaxis {
         let bits = SettingsStore.shared.controllerTiltInvert[String(slot)] ?? 0
         return value.applying(invertX: bits & 1 != 0, invertY: bits & 2 != 0)
+    }
+
+    // The words the game screen shows for it.
+    func toggleGyro() -> String {
+        guard let serial, SettingsStore.shared.gyroStickTarget[serial] != nil else {
+            return String(localized: "Turn on Gyro Steering for this game in Controllers first.")
+        }
+        gyroOn.toggle()
+        return gyroOn ? String(localized: "Gyro on") : String(localized: "Gyro off")
+    }
+
+    // The phone's tilt and the Move pointer; a controller's own tilt has no centre to move.
+    func recentreMotion() -> String {
+        var done = phoneTilts && recentreTilt()
+        if movePlugged != nil {
+            pointer.recentre()
+            done = true
+        }
+        return done ? String(localized: "Motion recentred") : String(localized: "Nothing to recentre")
     }
 
     // While the phone feeds player 1's tilt, which is when Recentre Tilt does anything.

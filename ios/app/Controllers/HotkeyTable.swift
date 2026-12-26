@@ -20,7 +20,7 @@ struct HotkeyTable: Equatable {
     static let actions = [
         "quickMenu", "saveGameState", "loadGameState", "cycleSaveSlot", "saveStateAndExit",
         "togglePerformanceOverlay", "resolutionUp", "resolutionDown", "closeGame", "resetGame", "pressureModifier",
-        "toggleTurbo",
+        "togglePressure", "toggleGyro", "gyroHold", "recentreMotion", "toggleTurbo",
         "screenshot", "toggleRecording",
     ]
 
@@ -45,6 +45,8 @@ struct HotkeyTable: Equatable {
         "togglePerformanceOverlay": String(localized: "Performance Overlay"), "resolutionUp": String(localized: "Resolution Up"),
         "resolutionDown": String(localized: "Resolution Down"), "closeGame": String(localized: "Close Game"), "resetGame": String(localized: "Reset Game"),
         "pressureModifier": String(localized: "Pressure Modifier"), "screenshot": String(localized: "Screenshot"),
+        "togglePressure": String(localized: "Pressure Modifier On/Off"), "toggleGyro": String(localized: "Gyro On/Off"),
+        "gyroHold": String(localized: "Gyro (Hold)"), "recentreMotion": String(localized: "Recentre Motion"),
         "toggleTurbo": String(localized: "Turbo Buttons On/Off"),
         "toggleRecording": String(localized: "Record Video"),
     ]
@@ -70,6 +72,7 @@ struct HotkeyTable: Equatable {
         switch action {
         case "loadGameState": String(localized: "Asks before loading.")
         case "pressureModifier": String(localized: "Works while held.")
+        case "gyroHold": String(localized: "Works while held, in games with Gyro Steering on.")
         default: nil
         }
     }

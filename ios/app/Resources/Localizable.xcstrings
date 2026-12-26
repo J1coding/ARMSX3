@@ -4304,12 +4304,62 @@
         }
       }
     },
+    "Gyro (Hold)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gyro (Hold)"
+          }
+        }
+      }
+    },
+    "Gyro off" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gyro off"
+          }
+        }
+      }
+    },
+    "Gyro on" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gyro on"
+          }
+        }
+      }
+    },
+    "Gyro On/Off" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gyro On/Off"
+          }
+        }
+      }
+    },
     "In the library" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the library"
+          }
+        }
+      }
+    },
+    "Motion recentred" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motion recentred"
           }
         }
       }
@@ -4344,12 +4394,62 @@
         }
       }
     },
+    "Nothing to recentre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to recentre"
+          }
+        }
+      }
+    },
     "Only in builds that include it. Discord's closed-source SDK, under Discord's developer terms. Ships as its own framework, loaded at runtime with dlopen through ARMSX3Discord.framework (MIT) and never linked into ARMSX3. The open-source notices it carries are in License-Notices.txt in the app." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Only in builds that include it. Discord's closed-source SDK, under Discord's developer terms. Ships as its own framework, loaded at runtime with dlopen through ARMSX3Discord.framework (MIT) and never linked into ARMSX3. The open-source notices it carries are in License-Notices.txt in the app."
+          }
+        }
+      }
+    },
+    "Pressure Modifier off" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressure Modifier off"
+          }
+        }
+      }
+    },
+    "Pressure Modifier on" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressure Modifier on"
+          }
+        }
+      }
+    },
+    "Pressure Modifier On/Off" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressure Modifier On/Off"
+          }
+        }
+      }
+    },
+    "Recentre Motion" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recentre Motion"
           }
         }
       }
@@ -15813,6 +15913,16 @@
         }
       }
     },
+    "Turn on Gyro Steering for this game in Controllers first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Gyro Steering for this game in Controllers first."
+          }
+        }
+      }
+    },
     "Turn on Online Play to see your friends." : {
       "localizations" : {
         "en" : {
@@ -16902,6 +17012,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Withdrew your request to %@."
+          }
+        }
+      }
+    },
+    "Works while held, in games with Gyro Steering on." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works while held, in games with Gyro Steering on."
           }
         }
       }

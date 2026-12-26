@@ -312,6 +312,14 @@ struct GameScreenView: View {
                     confirmClose = true
                 case .resetGame:
                     confirmReset = true
+                case .togglePressure:
+                    let on = !session.pressureModifier
+                    Task { await session.setPressureModifier(on) }
+                    shotBanner.present(on ? String(localized: "Pressure Modifier on") : String(localized: "Pressure Modifier off"))
+                case .toggleGyro:
+                    shotBanner.present(GamepadPoller.shared.toggleGyro())
+                case .recentreMotion:
+                    shotBanner.present(GamepadPoller.shared.recentreMotion())
                 case .toggleTurbo:
                     shotBanner.present(GamepadPoller.shared.toggleTurbo())
                 case .screenshot:

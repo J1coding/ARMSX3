@@ -262,6 +262,10 @@ enum ControllerMacroAction: String, CaseIterable, Identifiable, Sendable {
     case closeGame
     case resetGame
     case pressureModifier
+    case togglePressure
+    case toggleGyro
+    case gyroHold
+    case recentreMotion
     case toggleTurbo
     case screenshot
     case toggleRecording
@@ -272,7 +276,7 @@ enum ControllerMacroAction: String, CaseIterable, Identifiable, Sendable {
     static let ps3MacroActions: [ControllerMacroAction] = [
         .quickMenu, .saveGameState, .loadGameState, .cycleSaveSlot, .saveStateAndExit,
         .togglePerformanceOverlay, .resolutionUp, .resolutionDown, .closeGame, .resetGame, .pressureModifier,
-        .toggleTurbo,
+        .togglePressure, .toggleGyro, .gyroHold, .recentreMotion, .toggleTurbo,
         .screenshot,
         .toggleRecording,
     ]
@@ -287,7 +291,7 @@ enum ControllerMacroAction: String, CaseIterable, Identifiable, Sendable {
         case .enableFastForward: "Enable Fast Forward (1000%)"
         case .disableFastForward: "Disable Fast Forward (100%)"
         case .cycleSaveSlot, .saveStateAndExit, .togglePerformanceOverlay, .resolutionUp, .resolutionDown,
-             .closeGame, .resetGame, .pressureModifier, .toggleTurbo, .screenshot:
+             .closeGame, .resetGame, .pressureModifier, .togglePressure, .toggleGyro, .gyroHold, .recentreMotion, .toggleTurbo, .screenshot:
             HotkeyTable.actionTitle(rawValue)
         case .toggleRecording:
             HotkeyTable.actionTitle(rawValue)
@@ -326,6 +330,14 @@ enum ControllerMacroAction: String, CaseIterable, Identifiable, Sendable {
             "Restarts the game."
         case .pressureModifier:
             "Works while held."
+        case .togglePressure:
+            "Turns the Pressure Modifier on or off."
+        case .toggleGyro:
+            "Turns Gyro Steering on or off."
+        case .gyroHold:
+            "Steers with the gyro while held."
+        case .recentreMotion:
+            "Reads the way the device is held now as level."
         case .toggleTurbo:
             "Turns the Turbo buttons on or off."
         case .screenshot:
@@ -353,7 +365,7 @@ enum ControllerMacroAction: String, CaseIterable, Identifiable, Sendable {
         case .disableFastForward:
             ControllerMacroBinding(first: .start, second: .dpadDown)
         case .cycleSaveSlot, .saveStateAndExit, .togglePerformanceOverlay, .resolutionUp, .resolutionDown,
-             .closeGame, .resetGame, .pressureModifier, .toggleTurbo, .screenshot:
+             .closeGame, .resetGame, .pressureModifier, .togglePressure, .toggleGyro, .gyroHold, .recentreMotion, .toggleTurbo, .screenshot:
             nil
         case .toggleRecording:
             nil
@@ -369,7 +381,7 @@ enum ControllerMacroAction: String, CaseIterable, Identifiable, Sendable {
         case .decreaseSpeed: .decreaseSpeed
         case .enableFastForward: .enableFastForward
         case .disableFastForward: .disableFastForward
-        // Pressure Modifier publishes no shortcut: it is routed on press and release.
+        // Pressure Modifier and Gyro (Hold) publish no shortcut: they are routed on press and release.
         case .cycleSaveSlot: .cycleSaveSlot
         case .saveStateAndExit: .saveStateAndExit
         case .togglePerformanceOverlay: .togglePerformanceOverlay
@@ -378,6 +390,10 @@ enum ControllerMacroAction: String, CaseIterable, Identifiable, Sendable {
         case .closeGame: .closeGame
         case .resetGame: .resetGame
         case .pressureModifier: nil
+        case .togglePressure: .togglePressure
+        case .toggleGyro: .toggleGyro
+        case .gyroHold: nil
+        case .recentreMotion: .recentreMotion
         case .toggleTurbo: .toggleTurbo
         case .screenshot: .screenshot
         case .toggleRecording: .toggleRecording
@@ -399,6 +415,9 @@ enum EmulationControllerShortcut: Hashable, Sendable {
     case resolutionDown
     case closeGame
     case resetGame
+    case togglePressure
+    case toggleGyro
+    case recentreMotion
     case toggleTurbo
     case screenshot
     case toggleRecording
@@ -1363,8 +1382,8 @@ final class MenuControllerInputRouter {
             liveProfiles.contains($0.key)
         }
         pressedButtons = pressedButtons.filter { liveProfiles.contains($0.key) }
-        // A controller that goes away while holding the Pressure Modifier releases it.
-        releasePressureModifier(latched: emulationMacroLatches.filter { !liveProfiles.contains($0.key) }
+        // A controller that goes away while holding an action releases it.
+        releaseHeld(latched: emulationMacroLatches.filter { !liveProfiles.contains($0.key) }
             .values.reduce(into: Set()) { $0.formUnion($1) })
         emulationMacroLatches = emulationMacroLatches.filter {
             liveProfiles.contains($0.key)
@@ -1806,8 +1825,8 @@ final class MenuControllerInputRouter {
         // The quick menu, save and load chords, for a running game that owns input and is not mid save or load.
         let session = EmulatorSession.shared
         guard !isMenuActive, session.isRunning, session.inputOwner == .game, !session.restartPending else {
-            // A held Pressure Modifier is released with its latch, so the flag never sticks.
-            releasePressureModifier(latched: emulationMacroLatches.removeValue(forKey: profileID))
+            // A held action is released with its latch, so it never sticks.
+            releaseHeld(latched: emulationMacroLatches.removeValue(forKey: profileID))
             cancelEmulationMacroRepeats(profileID: profileID)
             return false
         }
@@ -1827,17 +1846,10 @@ final class MenuControllerInputRouter {
                 // The poller holds the chord's buttons released until they are let go.
                 GamepadPoller.shared.consume(mask: binding.gameplayInputMask)
             }
-            // Pressure Modifier works while held: its press sets the bridge flag and publishes nothing.
-            if action == .pressureModifier {
-                Task { await EmulatorSession.shared.setPressureModifier(true) }
-                continue
-            }
-            publishControllerMacro(action)
+            if !setHeld(action, true) { publishControllerMacro(action) }
         }
         for action in previous.subtracting(active) {
-            if action == .pressureModifier {
-                Task { await EmulatorSession.shared.setPressureModifier(false) }
-            }
+            setHeld(action, false)
             cancelEmulationMacroRepeat(action, profileID: profileID)
         }
 
@@ -1979,17 +1991,27 @@ final class MenuControllerInputRouter {
         }
     }
 
-    private func releasePressureModifier(latched: Set<ControllerMacroAction>?) {
-        guard latched?.contains(.pressureModifier) == true else { return }
-        Task { await EmulatorSession.shared.setPressureModifier(false) }
+    // The two actions that work while held; false for one that acts on its press.
+    @discardableResult
+    private func setHeld(_ action: ControllerMacroAction, _ held: Bool) -> Bool {
+        switch action {
+        case .pressureModifier: Task { await EmulatorSession.shared.setPressureModifier(held) }
+        case .gyroHold: GamepadPoller.shared.gyroOn = held
+        default: return false
+        }
+        return true
+    }
+
+    private func releaseHeld(latched: Set<ControllerMacroAction>?) {
+        for action in latched ?? [] { setHeld(action, false) }
     }
 
     private func cancelEmulationShortcutInput() {
         for tasks in emulationMacroRepeatTasks.values {
             for task in tasks.values { task.cancel() }
         }
-        // A held Pressure Modifier is released before its latch is dropped.
-        releasePressureModifier(latched: emulationMacroLatches.values.reduce(into: Set()) { $0.formUnion($1) })
+        // A held action is released before its latch is dropped.
+        releaseHeld(latched: emulationMacroLatches.values.reduce(into: Set()) { $0.formUnion($1) })
         emulationMacroRepeatTasks.removeAll(keepingCapacity: true)
         emulationMacroLatches.removeAll(keepingCapacity: true)
     }

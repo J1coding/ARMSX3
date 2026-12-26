@@ -99,6 +99,7 @@ import Observation
             Rpcs3Bridge.bootGame(game) { status in continuation.resume(returning: status) }
         }
         if status == 0 {
+            pressureModifier = false
             playingSerial = game.serial
             DiscordPresence.shared.gameStarted(serial: game.serial, title: game.title)
         }
@@ -193,6 +194,7 @@ import Observation
             Rpcs3Bridge.loadState(atPath: path, game: game) { status in continuation.resume(returning: status) }
         }
         if status == 0 {
+            pressureModifier = false
             await awaitRunning()
             await reapplyLive()
         } else {
@@ -264,9 +266,13 @@ import Observation
         }
     }
 
+    // As last set; every boot clears it, in the bridge too.
+    private(set) var pressureModifier = false
+
     // On the façade's input queue, so it keeps the presses' order.
     @discardableResult
     func setPressureModifier(_ held: Bool) async -> Int {
+        pressureModifier = held
         let status = await withCheckedContinuation { continuation in
             Rpcs3Bridge.setPressureModifier(held) { status in continuation.resume(returning: status) }
         }

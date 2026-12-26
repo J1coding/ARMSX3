@@ -16,7 +16,7 @@ enum BundledPatches {
 
     static let file = "armsx3_patch.yml"
     // Ps3PatchRepo.BUNDLED_REVISION and its preference name.
-    static let revision = 34
+    static let revision = 36
     static let revisionKey = "ps3_bundled_patch_revision"
     static let enabledKey = "ps3_bundled_patch_enabled"
 
@@ -99,7 +99,11 @@ enum BundledPatches {
         Entry(hash: "PPU-2d8f06a45cb7e9d137e14ba04ccb1954b02c6af2", name: "ARMSX3 profile load freeze fix", serial: "BLUS31527", appVersion: "01.07", sinceRevision: 33),
         Entry(hash: "PPU-cacda0eb155baaa913e1ecccbd3f98beec03e0d2", name: "ARMSX3 profile load freeze fix", serial: "BLES02166", appVersion: "01.07", sinceRevision: 33),
         Entry(hash: "PPU-cacda0eb155baaa913e1ecccbd3f98beec03e0d2", name: "ARMSX3 profile load freeze fix", serial: "BLUS31527", appVersion: "01.07", sinceRevision: 33),
-    ] + lastOfUs
+        // Android's revision for this one is 34, which The Last of Us already used here.
+        Entry(hash: "PPU-9a35612b11a83c8780d7250858e0e2869d416a1b", name: "ARMSX3 first area freeze fix", serial: "BLUS30510", appVersion: "All", sinceRevision: 35),
+        Entry(hash: "PPU-d26243d3556a8d446a97da71df8c12da4b7867a1", name: "BO2 MP freeze fix v2: no inline drain + PPU waits for placeholder flush", serial: "NPUB31055", appVersion: "All", sinceRevision: 35),
+        Entry(hash: "PPU-d26243d3556a8d446a97da71df8c12da4b7867a1", name: "BO2 MP freeze fix v2: no inline drain + PPU waits for placeholder flush", serial: "BLUS31011", appVersion: "All", sinceRevision: 35),
+    ] + lastOfUs + uncharted
 
     // RPCS3's highly recommended The Last of Us patches, from its downloaded patch.yml. The disc's 01.00
     // has five; the nail bomb fix exists only in the final update 01.11, which two more serials carry.
@@ -118,6 +122,48 @@ enum BundledPatches {
             }
         }
         return disc + update
+    }()
+
+    // The speed patches RPCS3's wiki recommends for Uncharted 1, 2 and 3, from its downloaded patch.yml.
+    // Dropping the first game's SPU-drawn sunlight shadows is the one picture change.
+    static let uncharted: [Entry] = {
+        func group(_ hash: String, _ version: String, _ serials: String, _ names: [String]) -> [Entry] {
+            serials.split(separator: " ").flatMap { serial in
+                names.map { Entry(hash: hash, name: $0, serial: String(serial), appVersion: version, sinceRevision: 36) }
+            }
+        }
+        let lighting = "Enable GPU Lighting"
+        let shadows = "Disable Dynamic Shadows"
+        let mesh = "Disable Mesh Trimming"
+        let mlaa = "Disable in-built MLAA"
+        let quit = "Bug Fix: Quit to Menu Crash"
+        let groups: [[Entry]] = [
+            group("PPU-8363904e0b8fc276380a8f0e158dd81d7a9cefc5", "01.10",
+                  "BCUS98103", [shadows, "Disable mesh trimming"]),
+            group("PPU-8363904e0b8fc276380a8f0e158dd81d7a9cefc5", "01.01",
+                  "BCES00065 BCJS30015", [shadows, "Disable mesh trimming"]),
+            group("PPU-4a5f4c5ae98f1b8b01294a267790adfa5e8b4501", "01.01",
+                  "BCAS20024", [shadows]),
+            group("PPU-7b8a70c24456205b776915643a2acacb6ef6ea56", "01.00",
+                  "BCES00509 BCES00727 BCES00757 BCJS30035 BCAS20097", [lighting, mesh, quit]),
+            group("PPU-9fe364d48b610e4b0a1c41d526bec9b1b2039c07", "01.00",
+                  "BCUS98123", [lighting, mesh]),
+            group("PPU-a3a5789c12711291dfe16a7d5d81c906d2b4c0c2", "01.09",
+                  "BCES00509 BCES00727 BCES00757 BCUS98123 BCJS30035 BCAS20097", [lighting, mesh, quit]),
+            group("PPU-599461c6c88935ff0ed26ef20e649c8c38b7be9c", "01.10",
+                  "NPEA00364 NPEA00365 NPUA80698 NPHA80194", [lighting, mesh]),
+            group("PPU-49c96996b6f3c0b32422375978c41e0c7ed95183", "01.00",
+                  "BCES01175 BCES01176 BCES01692 BCUS98233", [lighting, mesh, mlaa]),
+            group("PPU-48fa849dfeaef2f36ec042a576f29bda19ec1de0", "01.00",
+                  "BCJS37004", [lighting, mesh, mlaa]),
+            group("PPU-664fb0e4a94c62c15a6474841c202fb2bf80ce16", "01.10",
+                  "BCES01670 BCAS25014", [lighting, mesh, mlaa]),
+            group("PPU-02a88c3c6cd415b0bb81f1606bc743835881a4ba", "01.19",
+                  "BCES01175 BCES01176 BCES01670 BCES01692 BCUS98233 NPEA00422 NPUA80858 BCUS99086 BCAS25014 BCAS25009", [lighting, mesh, mlaa]),
+            group("PPU-02a88c3c6cd415b0bb81f1606bc743835881a4ba", "02.17",
+                  "BCJS37004", [lighting, mesh, mlaa]),
+        ]
+        return groups.flatMap { $0 }
     }()
 
     static var bundledYAML: String? {
